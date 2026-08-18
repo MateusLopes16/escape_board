@@ -1,0 +1,29 @@
+# Serves the built SPA and proxies /api to the NestJS container.
+# SITE_ADDRESS is injected by docker-compose.prod.yml:
+#   - a domain (enigm.example.com) -> Caddy fetches a Let's Encrypt cert automatically
+#   - ":80"                        -> plain HTTP, for when Cloudflare Tunnel handles TLS
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	# API + WebSocket. Caddy upgrades WebSockets with no extra config.
+	handle /api/* {
+		reverse_proxy api:3000
+	}
+
+	handle {
+		root * /srv
+		# Hashed asset filenames are immutable -> cache hard (README §8.3).
+		@assets path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		header /index.html Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+
+	header {
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+}

@@ -1,0 +1,23 @@
+{
+  "name": "@enigm/db",
+  "version": "0.1.0",
+  "private": true,
+  "comment": "No build step: Prisma generates JS + .d.ts straight into generated/client.",
+  "main": "generated/client/index.js",
+  "types": "generated/client/index.d.ts",
+  "files": ["generated", "prisma"],
+  "scripts": {
+    "generate": "dotenv -e ../../.env -- prisma generate",
+    "migrate": "dotenv -e ../../.env -- prisma migrate dev",
+    "deploy": "prisma migrate deploy",
+    "studio": "dotenv -e ../../.env -- prisma studio"
+  },
+  "comment2": "Schema lives at the default prisma/schema.prisma path, so no package.json#prisma key is needed (that key is deprecated in Prisma 7).",
+  "dependencies": {
+    "@prisma/client": "^6.2.1"
+  },
+  "devDependencies": {
+    "dotenv-cli": "^8.0.0",
+    "prisma": "^6.2.1"
+  }
+}

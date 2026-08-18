@@ -1,0 +1,33 @@
+// Only the auth + roles slice of README §7 is modelled for now.
+// Games, sessions, boards, ledger, hints, codes and code_attempts come later.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  OWNER
+  GAME_MASTER
+  PLAYER
+}
+
+model User {
+  id         String   @id @default(uuid()) @db.Uuid
+  discordId  String   @unique @map("discord_id")
+  username   String
+  globalName String?  @map("global_name")
+  avatarUrl  String?  @map("avatar_url")
+  globalRole Role     @default(PLAYER) @map("global_role")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+  lastLoginAt DateTime? @map("last_login_at")
+
+  @@index([globalRole])
+  @@map("users")
+}
